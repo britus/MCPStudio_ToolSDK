@@ -68,13 +68,13 @@ static const NSUInteger NodeJSRuntimeMaxOutputBytes = 64 * 1024 * 1024;
 
     for (id item in [self arrayValue:args[@"scriptArguments"]]) {
         NSString *value = [self stringValue:item];
-        if (value.length > 0) {
+        if (value.length > 0 || [item isKindOfClass:[NSString class]]) {
             [processArguments addObject:value];
         }
     }
     for (id item in [self arrayValue:args[@"arguments"]]) {
         NSString *value = [self stringValue:item];
-        if (value.length > 0) {
+        if (value.length > 0 || [item isKindOfClass:[NSString class]]) {
             [processArguments addObject:value];
         }
     }
@@ -86,7 +86,8 @@ static const NSUInteger NodeJSRuntimeMaxOutputBytes = 64 * 1024 * 1024;
     NSDictionary *run = [self runExecutable:nodeExecutable
                                   arguments:processArguments
                            workingDirectory:workingDirectory
-                                      stdin:stdinText
+                                  stdin:stdinText
+                         stdinWasProvided:[args[@"stdin"] isKindOfClass:[NSString class]]
                                 environment:environment
                              timeoutSeconds:timeout
                                         sid:normalizedSID
@@ -171,7 +172,9 @@ static const NSUInteger NodeJSRuntimeMaxOutputBytes = 64 * 1024 * 1024;
         @"timedOut": @(timedOut),
         @"outputLimitExceeded": @(outputLimitExceeded),
         @"maxOutputBytes": maxOutputBytes,
-        @"nodeExecutable": nodeExecutable ?: @"",
+        @"nodeExecutable": [self stringValue:run[@"resolvedExecutable"]].length > 0
+            ? [self stringValue:run[@"resolvedExecutable"]]
+            : (nodeExecutable ?: @""),
         @"scriptPath": scriptPath ?: @"",
         @"workingDirectory": workingDirectory ?: @"",
         @"resultMode": resultMode ?: @"capture"
@@ -211,6 +214,7 @@ static const NSUInteger NodeJSRuntimeMaxOutputBytes = 64 * 1024 * 1024;
                       arguments:(NSArray<NSString *> *)arguments
                workingDirectory:(NSString *)workingDirectory
                           stdin:(NSString *)stdinText
+                 stdinWasProvided:(BOOL)stdinWasProvided
                     environment:(NSDictionary<NSString *, NSString *> *)environment
                  timeoutSeconds:(NSTimeInterval)timeout
                             sid:(NSString *)sid
@@ -255,7 +259,7 @@ static const NSUInteger NodeJSRuntimeMaxOutputBytes = 64 * 1024 * 1024;
         request[@"executableHint"] = executable;
     }
     NSData *stdinData = [stdinText dataUsingEncoding:NSUTF8StringEncoding];
-    if (stdinData.length > 0) {
+    if (stdinData.length > 0 || stdinWasProvided) {
         request[@"standardInput"] = [stdinData base64EncodedStringWithOptions:0];
     }
 
@@ -391,8 +395,9 @@ static const NSUInteger NodeJSRuntimeMaxOutputBytes = 64 * 1024 * 1024;
 
 - (NSString *)stdinTextFromArguments:(NSDictionary *)args
 {
-    NSString *stdinText = [self stringValue:args[@"stdin"]];
-    if (stdinText.length > 0) {
+    id stdinValue = args[@"stdin"];
+    if ([stdinValue isKindOfClass:[NSString class]]) {
+        NSString *stdinText = (NSString *)stdinValue;
         return stdinText;
     }
 
