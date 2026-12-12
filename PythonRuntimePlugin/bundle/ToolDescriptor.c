@@ -9,12 +9,12 @@
 #include "ToolABI.h"
 
 #ifndef PYTHON_RUNTIME_VERSION
-#define PYTHON_RUNTIME_VERSION "1.0.0"
+#define PYTHON_RUNTIME_VERSION "2.7.1"
 #endif
 
 static ToolPluginDescriptor desc = {
     .abiVersion       = TOOL_ABI_VERSION_LATEST,
-    .toolVersion      = 1,
+    .toolVersion      = 2,
     .name             = "PythonRuntimeTool",
     .version          = PYTHON_RUNTIME_VERSION,
     .author           = "EoF Software Lab",

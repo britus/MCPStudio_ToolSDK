@@ -9,12 +9,12 @@
 #include "ToolABI.h"
 
 #ifndef NODEJS_RUNTIME_VERSION
-#define NODEJS_RUNTIME_VERSION "1.0.0"
+#define NODEJS_RUNTIME_VERSION "2.4.12"
 #endif
 
 static ToolPluginDescriptor desc = {
     .abiVersion       = TOOL_ABI_VERSION_LATEST,
-    .toolVersion      = 1,
+    .toolVersion      = 2,
     .name             = "NodeJSRuntimeTool",
     .version          = NODEJS_RUNTIME_VERSION,
     .author           = "EoF Software Lab",

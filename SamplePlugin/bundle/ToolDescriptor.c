@@ -13,9 +13,9 @@
 
 static ToolPluginDescriptor desc = {
     .abiVersion       = TOOL_ABI_VERSION,
-    .toolVersion      = 1,
+    .toolVersion      = 2,
     .name             = "SampleTool_Bundle_Handler",
-    .version          = "1.0.1",
+    .version          = "2.1.5",
     .author           = "EoF Software Lab",
     .description      = "Sample Plugin Tool Handler written in ObjectiveC as macOS Bundle",
     .toolEntryPoint   = "toolEntry",
